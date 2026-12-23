@@ -251,6 +251,9 @@ pub struct Scanlines {
     pub sweep: f32,
     #[serde(default)]
     pub flicker: f32,
+    /// Maximum horizontal sync jitter in output pixels.
+    #[serde(default)]
+    pub jitter_px: f32,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize)]
@@ -346,12 +349,13 @@ impl Theme {
         if !unit(e.scanlines.strength)
             || !unit(e.scanlines.sweep)
             || !(0.0..=0.05).contains(&e.scanlines.flicker)
+            || !(0.0..=2.0).contains(&e.scanlines.jitter_px)
             || !e.scanlines.period_px.is_finite()
             || e.scanlines.period_px < 2.0
         {
             return Err(bad(
                 "effects.scanlines",
-                "strength and sweep must be 0..=1, flicker 0..=0.05 and period_px >= 2",
+                "strength and sweep must be 0..=1, flicker 0..=0.05, jitter_px 0..=2 and period_px >= 2",
             ));
         }
         if !unit(e.bloom.threshold) || e.bloom.intensity < 0.0 || e.bloom.radius_px < 0.0 {
@@ -506,6 +510,21 @@ mod tests {
         let text = EMBEDDED_THEMES[0].1.replace("#010b03", "green");
         let err = Theme::from_toml("t.toml", &text).unwrap_err().to_string();
         assert!(err.contains("t.toml") && err.contains("#rrggbb"), "{err}");
+    }
+
+    #[test]
+    fn scanline_jitter_is_optional_and_bounded() {
+        let source = EMBEDDED_THEMES[0].1;
+        let theme = Theme::from_toml("t.toml", source).unwrap();
+        assert_eq!(theme.effects.scanlines.jitter_px, 0.0);
+        for value in ["-0.1", "2.1", "nan"] {
+            let text = source.replace(
+                "[effects.scanlines]",
+                &format!("[effects.scanlines]\njitter_px = {value}"),
+            );
+            let err = Theme::from_toml("t.toml", &text).unwrap_err().to_string();
+            assert!(err.contains("jitter_px"), "{err}");
+        }
     }
 
     #[test]

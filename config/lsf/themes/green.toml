@@ -37,10 +37,11 @@ semantic_colour = false
 
 [effects.scanlines]
 enabled = true
-strength = 0.18
+strength = 0.42
 period_px = 4.0
-sweep = 0.14
-flicker = 0.015
+sweep = 0.40
+flicker = 0.025
+jitter_px = 0.35
 [effects.bloom]
 enabled = false
 threshold = 0.45

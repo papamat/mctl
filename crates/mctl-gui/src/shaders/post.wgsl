@@ -87,6 +87,8 @@ fn fs_final(in: V) -> @location(0) vec4<f32> {
     if p.curve.x > 0.5 {
         uv = barrel(uv, p.curve.y);
     }
+    // Final pass packs the horizontal sync offset in normalized coordinates.
+    uv.x += p.blur_dir.z;
     var col = textureSample(tex_a, samp, uv).rgb;
     if p.bloom.x > 0.5 {
         col += textureSample(tex_b, samp, uv).rgb * p.bloom.z;

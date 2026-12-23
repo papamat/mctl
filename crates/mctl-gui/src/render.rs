@@ -551,7 +551,10 @@ impl Renderer {
                 ((time / 8.0).fract() * 1.12 - 0.06) as f32,
                 1.0 + effects.scanlines.flicker
                     * (0.65 * (time * 4.1).sin() + 0.35 * (time * 7.3).sin()) as f32,
-                0.0,
+                // Combine two irregularly aligned oscillations, bounded by jitter_px.
+                effects.scanlines.jitter_px
+                    * (0.6 * (time * 13.7).sin() + 0.4 * (time * 23.3).sin()) as f32
+                    / size[0].max(1) as f32,
                 0.0,
             ];
         }

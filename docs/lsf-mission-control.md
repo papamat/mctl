@@ -332,7 +332,9 @@ target before relying on unattended provisioning.
 
 In config/lsf/themes/green.toml under [effects.scanlines], sweep controls the
 eight-second beam (0–1) and flicker the peak brightness variation (0–0.05).
-Both default to zero when omitted. Set either to zero independently. Set
+The optional `jitter_px` sets the maximum horizontal shift in output pixels
+(0–2). The LSF preset uses a 40% sweep and ±0.35 px jitter. Each parameter
+defaults to zero and can be disabled independently. Set
 enabled=false to disable the whole group. Restart the display after editing
 with `systemctl --user restart lsf-mctl`. Existing installations need both
 the updated binary and the new theme values. Preserve any local theme edits.
