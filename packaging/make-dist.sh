@@ -27,6 +27,8 @@ install -m644 config/default.toml "$stage/default-config.toml"
 install -m755 packaging/install.sh packaging/bootstrap.sh "$stage/packaging/"
 install -m644 packaging/mctl.desktop packaging/mctl-pi.desktop packaging/mctl.svg "$stage/packaging/"
 install -m644 packaging/pi/mctl-display.service.in "$stage/packaging/pi/"
+install -m644 packaging/pi/{wifi_portal.py,lsf-wifi.service} "$stage/packaging/pi/"
+install -m755 packaging/pi/install-wifi.sh "$stage/packaging/pi/"
 install -m755 packaging/pi/install-display.sh "$stage/packaging/pi/"
 install -m644 docs/pi.md "$stage/"
 

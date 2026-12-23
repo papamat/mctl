@@ -293,3 +293,46 @@ headless screenshot using cached LSF elements was visually checked with all nine
 
 Fleet paths reuse cached engine tracks. Historical segments are solid and predicted segments dashed;
 ground tracks break at the antimeridian. Missing tracks are never synthesized.
+
+## Optional Wi-Fi setup for Raspberry Pi OS
+
+Install separately on a Pi with NetworkManager managing wlan0 and AP support.
+Keep the radio enabled. Use a local console or Ethernet for the first test.
+From the checkout or extracted ARM release:
+
+```sh
+sudo apt install python3-dbus dnsmasq-base
+sudo bash packaging/pi/install-wifi.sh
+sudo cat /var/lib/lsf-wifi/password
+```
+
+Record the unique key before disconnecting. After about 35 seconds disconnected,
+the service scans and starts a WPA2 hotspot named LSF-Setup-<hostname>.
+A working LAN without Internet counts as connected. Join the hotspot with the
+setup key and open http://10.42.73.1/ if the phone does not open its portal.
+Stay connected if the phone warns about Internet access. The page uses HTTP
+on the private hotspot. Keep the hotspot key private. Captive detection depends
+on the OS, DNS and VPN settings. HTTPS is never intercepted.
+
+Select a visible UTF-8 SSID and enter its WPA personal passphrase (8–63 bytes),
+or select an open network. Enterprise, hidden, WEP and WPA3-only networks
+are unsupported. The single radio must stop the AP before joining the LAN.
+NetworkManager saves the new profile only after activation. Existing profiles
+are retained. On failure, wait for the AP to return and reconnect. Every five
+minutes an unused portal stops to allow saved networks to reconnect and refresh
+the scan. The AP requires the 10.42.73.0/24 subnet and ports 53, 67, 80 available
+on wlan0. No Internet sharing is configured.
+
+Check with `sudo journalctl -u lsf-wifi -b`. To stop provisioning, run
+`sudo systemctl disable --now lsf-wifi`. This does not disable mctl.
+Verify fallback, wrong password recovery, a successful join and reboot on the
+target before relying on unattended provisioning.
+
+## Animated scanlines
+
+In config/lsf/themes/green.toml under [effects.scanlines], sweep controls the
+eight-second beam (0–1) and flicker the peak brightness variation (0–0.05).
+Both default to zero when omitted. Set either to zero independently. Set
+enabled=false to disable the whole group. Restart the display after editing
+with `systemctl --user restart lsf-mctl`. Existing installations need both
+the updated binary and the new theme values. Preserve any local theme edits.
