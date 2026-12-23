@@ -246,6 +246,11 @@ pub struct Scanlines {
     pub strength: f32,
     /// Distance between scanlines in output pixels.
     pub period_px: f32,
+    /// Moving beam intensity and peak brightness variation (zero disables each).
+    #[serde(default)]
+    pub sweep: f32,
+    #[serde(default)]
+    pub flicker: f32,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize)]
@@ -338,10 +343,15 @@ impl Theme {
             return Err(bad("font", "size_px, cell_w_px and cell_h_px must be > 0"));
         }
         let e = &self.effects;
-        if !unit(e.scanlines.strength) || e.scanlines.period_px < 2.0 {
+        if !unit(e.scanlines.strength)
+            || !unit(e.scanlines.sweep)
+            || !(0.0..=0.05).contains(&e.scanlines.flicker)
+            || !e.scanlines.period_px.is_finite()
+            || e.scanlines.period_px < 2.0
+        {
             return Err(bad(
                 "effects.scanlines",
-                "strength must be 0..=1 and period_px >= 2",
+                "strength and sweep must be 0..=1, flicker 0..=0.05 and period_px >= 2",
             ));
         }
         if !unit(e.bloom.threshold) || e.bloom.intensity < 0.0 || e.bloom.radius_px < 0.0 {

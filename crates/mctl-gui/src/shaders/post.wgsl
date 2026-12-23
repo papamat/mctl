@@ -94,6 +94,8 @@ fn fs_final(in: V) -> @location(0) vec4<f32> {
     if p.scan.x > 0.5 {
         let line = 0.5 + 0.5 * cos(6.2831853 * in.uv.y * p.out_size.y / p.scan.z);
         col *= 1.0 - p.scan.y * (1.0 - line);
+        let beam = 1.0 - smoothstep(0.0, 0.055, abs(in.uv.y - p.blur_dir.x));
+        col *= p.blur_dir.y + p.scan.w * beam;
     }
     if p.curve.x > 0.5 {
         let c = in.uv * 2.0 - 1.0;

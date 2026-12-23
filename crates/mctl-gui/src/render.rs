@@ -458,6 +458,7 @@ pub struct FrameRequest<'a> {
 }
 
 pub struct Renderer {
+    started: std::time::Instant,
     gpu: Arc<Gpu>,
     egui: egui_wgpu::Renderer,
     globe: GlobePass,
@@ -492,6 +493,7 @@ impl Renderer {
             post,
             targets,
             timer,
+            started: std::time::Instant::now(),
             hist_cur: 0,
             prev_persistence: false,
         }
@@ -540,11 +542,20 @@ impl Renderer {
                 self.egui.update_texture(device, queue, *id, d);
             }
         }
-        queue.write_buffer(
-            &self.post.uni_main,
-            0,
-            bytemuck::bytes_of(&post_uniforms(size, effects, toggles, [1.0, 0.0])),
-        );
+        let mut main = post_uniforms(size, effects, toggles, [1.0, 0.0]);
+        if toggles.scanlines {
+            let time = self.started.elapsed().as_secs_f64();
+            main.scan[3] = effects.scanlines.sweep;
+            // Reuse spare components of the final pass. Compute oscillation once per frame.
+            main.blur_dir = [
+                ((time / 8.0).fract() * 1.12 - 0.06) as f32,
+                1.0 + effects.scanlines.flicker
+                    * (0.65 * (time * 4.1).sin() + 0.35 * (time * 7.3).sin()) as f32,
+                0.0,
+                0.0,
+            ];
+        }
+        queue.write_buffer(&self.post.uni_main, 0, bytemuck::bytes_of(&main));
         queue.write_buffer(
             &self.post.uni_h,
             0,
